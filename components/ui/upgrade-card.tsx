@@ -3,6 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { router } from 'expo-router';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
+import { SHOWS_BILLING } from '@/lib/store-rules';
 import { formatPeso, PLAN_PRICES } from '@/lib/plan';
 
 type Props = {
@@ -11,7 +12,8 @@ type Props = {
 };
 
 // Stands in for everything outside Team and Prices on Free, and for actions a
-// plan limit blocks.
+// plan limit blocks. On iOS it only says what the plan doesn't include (no price,
+// no button): see lib/store-rules.ts.
 export function UpgradeCard({ message }: Props) {
   return (
     <View
@@ -30,16 +32,20 @@ export function UpgradeCard({ message }: Props) {
         </View>
         <Text className="flex-1 text-sm font-semibold text-ink dark:text-white">
           {message ??
-            `Get the full Admin app with sales reports, drivers and more, Starter ${formatPeso(PLAN_PRICES.starter.monthly)}/month.`}
+            (SHOWS_BILLING
+              ? `Get the full Admin app with sales reports, drivers and more, Starter ${formatPeso(PLAN_PRICES.starter.monthly)}/month.`
+              : "Sales reports, orders and drivers aren't included in your shop's current plan.")}
         </Text>
       </View>
-      <TouchableOpacity
-        onPress={() => router.push('/plan')}
-        activeOpacity={0.85}
-        className="mt-4 w-full items-center rounded-xl bg-primary py-3"
-      >
-        <Text className="text-sm font-semibold text-white">Upgrade</Text>
-      </TouchableOpacity>
+      {SHOWS_BILLING ? (
+        <TouchableOpacity
+          onPress={() => router.push('/plan')}
+          activeOpacity={0.85}
+          className="mt-4 w-full items-center rounded-xl bg-primary py-3"
+        >
+          <Text className="text-sm font-semibold text-white">Upgrade</Text>
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 }

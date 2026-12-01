@@ -7,6 +7,7 @@ import { useAuth } from '@/context/auth-context';
 import { TeamMemberRow } from '@/features/team/components/team-member-row';
 import { useTeam } from '@/features/team/hooks/use-team';
 import type { TeamMember } from '@/lib/api';
+import { withUpgradeHint } from '@/lib/store-rules';
 
 type Group = { key: string; title: string; members: TeamMember[] };
 
@@ -65,11 +66,17 @@ export default function TeamScreen() {
             </TouchableOpacity>
             {pausedCount > 0 ? (
               <UpgradeCard
-                message={`${pausedCount} account${pausedCount === 1 ? " is" : "s are"} paused: your plan doesn't include ${pausedCount === 1 ? 'it' : 'them'}, so ${pausedCount === 1 ? 'it' : 'they'} can't log in. Upgrade to use ${pausedCount === 1 ? 'it' : 'them'} again.`}
+                message={withUpgradeHint(
+                  `${pausedCount} account${pausedCount === 1 ? " is" : "s are"} paused: your plan doesn't include ${pausedCount === 1 ? 'it' : 'them'}, so ${pausedCount === 1 ? 'it' : 'they'} can't log in.`,
+                  `Upgrade to use ${pausedCount === 1 ? 'it' : 'them'} again.`,
+                )}
               />
             ) : !canAdd ? (
               <UpgradeCard
-                message={`Your plan allows up to ${maxStaff} staff account${maxStaff === 1 ? '' : 's'}. Upgrade to add more staff and drivers.`}
+                message={withUpgradeHint(
+                  `Your plan allows up to ${maxStaff} staff account${maxStaff === 1 ? '' : 's'}.`,
+                  'Upgrade to add more staff and drivers.',
+                )}
               />
             ) : null}
           </>

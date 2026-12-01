@@ -19,6 +19,7 @@ import {
   suggestUsername,
 } from '@/features/team/utils';
 import { createTeamMember } from '@/lib/api';
+import { SHOWS_BILLING, withUpgradeHint } from '@/lib/store-rules';
 
 export default function NewTeamMemberScreen() {
   const { token } = useAuth();
@@ -54,7 +55,10 @@ export default function NewTeamMemberScreen() {
       role: 'staff',
       blockedReason: canAddStaff
         ? null
-        : `Your plan allows ${maxStaff} staff account${maxStaff === 1 ? '' : 's'}. Upgrade to add more.`,
+        : withUpgradeHint(
+            `Your plan allows ${maxStaff} staff account${maxStaff === 1 ? '' : 's'}.`,
+            'Upgrade to add more.',
+          ),
     },
     // Drivers aren't included on Free (max_drivers = 0), so the role is hidden there.
     ...(driversIncluded
@@ -72,7 +76,11 @@ export default function NewTeamMemberScreen() {
       ? [
           {
             role: 'admin' as const,
-            blockedReason: canAddAdmin ? null : 'Pro lets you add more admins. Upgrade to add one.',
+            blockedReason: canAddAdmin
+              ? null
+              : SHOWS_BILLING
+                ? 'Pro lets you add more admins. Upgrade to add one.'
+                : "Your plan doesn't include more admins.",
           },
         ]
       : []),

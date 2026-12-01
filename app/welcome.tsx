@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAccount } from '@/context/account-context';
+import { SHOWS_BILLING } from '@/lib/store-rules';
 import { formatApiDate, PLAN_PRICES, formatPeso } from '@/lib/plan';
 
 // Shown once, right after a new owner sets their password.
@@ -35,7 +36,11 @@ export default function WelcomeScreen() {
           />
           <WelcomePoint
             title="After the trial"
-            body={`Keep the full Admin app from ${formatPeso(PLAN_PRICES.starter.monthly)}/month. Or stay on Free: the Staff app keeps working, and this app keeps Team and Prices.`}
+            body={
+              SHOWS_BILLING
+                ? `Keep the full Admin app from ${formatPeso(PLAN_PRICES.starter.monthly)}/month. Or stay on Free: the Staff app keeps working, and this app keeps Team and Prices.`
+                : 'On Free, the Staff app keeps working, and this app keeps Team and Prices.'
+            }
           />
           <WelcomePoint
             title="Next: set up your shop"
