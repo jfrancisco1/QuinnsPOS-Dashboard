@@ -7,6 +7,7 @@ import { UpgradeCard } from '@/components/ui/upgrade-card';
 import { useAccount } from '@/context/account-context';
 import { useAuth } from '@/context/auth-context';
 import { useBranchList } from '@/features/branches/hooks/use-branch-list';
+import { withUpgradeHint } from '@/lib/store-rules';
 import { isAtLimit } from '@/lib/plan';
 
 export default function BranchesScreen() {
@@ -66,7 +67,10 @@ export default function BranchesScreen() {
             </TouchableOpacity>
             {atLimit ? (
               <UpgradeCard
-                message={`Your plan allows up to ${maxBranches} branch${maxBranches === 1 ? '' : 'es'}. Upgrade to add more.`}
+                message={withUpgradeHint(
+                  `Your plan allows up to ${maxBranches} branch${maxBranches === 1 ? '' : 'es'}.`,
+                  'Upgrade to add more.',
+                )}
               />
             ) : null}
           </>

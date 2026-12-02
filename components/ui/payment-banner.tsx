@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAccount } from '@/context/account-context';
+import { SHOWS_BILLING } from '@/lib/store-rules';
 import { paymentStatus, planLabel } from '@/lib/plan';
 
 type Tone = 'checking' | 'overdue' | 'lapsed';
@@ -16,7 +17,8 @@ const TONES: Record<Tone, { box: string; badge: string; iconColor: string }> = {
 
 // Shown under every tab's header once a paid shop's paid_until has passed: amber
 // during the grace period, red once the shop has the Free limits, and calm once
-// the owner has sent "I've paid" and we're checking it.
+// the owner has sent "I've paid" and we're checking it. On iOS it states the plan's
+// status only, with no Pay button or call to pay (lib/store-rules.ts).
 export function PaymentBanner() {
   const { tenant } = useAccount();
   const status = tenant ? paymentStatus(tenant) : null;
@@ -35,13 +37,15 @@ export function PaymentBanner() {
     }`;
   } else if (status.kind === 'lapsed') {
     title = 'Payment overdue · Now on Free';
-    detail = `Pay to turn ${plan} back on`;
+    detail = SHOWS_BILLING ? `Pay to turn ${plan} back on` : `${plan} turns back on once payment is recorded`;
   } else {
+    const lastDay = status.lastDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     title = 'Payment overdue';
-    detail =
-      status.graceDaysLeft === 0
-        ? `Pay today to keep ${plan}`
-        : `Pay by ${status.lastDay.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} to keep ${plan}`;
+    if (SHOWS_BILLING) {
+      detail = status.graceDaysLeft === 0 ? `Pay today to keep ${plan}` : `Pay by ${lastDay} to keep ${plan}`;
+    } else {
+      detail = status.graceDaysLeft === 0 ? `${plan} works until today` : `${plan} works until ${lastDay}`;
+    }
   }
   const action = pending ? 'View' : 'Pay';
   const { box, badge, iconColor } = TONES[tone];
@@ -49,9 +53,10 @@ export function PaymentBanner() {
   return (
     <TouchableOpacity
       onPress={() => router.push('/plan')}
+      disabled={!SHOWS_BILLING}
       activeOpacity={0.85}
-      accessibilityRole="button"
-      accessibilityLabel={`${title}. ${detail}. ${action}`}
+      accessibilityRole={SHOWS_BILLING ? 'button' : 'text'}
+      accessibilityLabel={`${title}. ${detail}.${SHOWS_BILLING ? ` ${action}` : ''}`}
       className={`mt-3 flex-row items-center gap-3 rounded-2xl border px-3 py-2.5 ${box}`}
     >
       <View className={`h-8 w-8 items-center justify-center rounded-full ${badge}`}>
@@ -69,9 +74,11 @@ export function PaymentBanner() {
           {detail}
         </Text>
       </View>
-      <View className="rounded-full bg-white px-3.5 py-1.5">
-        <Text className="text-xs font-bold text-primary">{action}</Text>
-      </View>
+      {SHOWS_BILLING ? (
+        <View className="rounded-full bg-white px-3.5 py-1.5">
+          <Text className="text-xs font-bold text-primary">{action}</Text>
+        </View>
+      ) : null}
     </TouchableOpacity>
   );
 }

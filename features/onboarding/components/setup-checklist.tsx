@@ -12,6 +12,7 @@ import {
   type ChecklistStepKey,
 } from '@/features/onboarding/setup-checklist-context';
 import { STAFF_APP_URL } from '@/lib/plan';
+import { SHOWS_PLAY_STORE_LINKS } from '@/lib/store-rules';
 
 type Step = {
   key: ChecklistStepKey;
@@ -22,8 +23,8 @@ type Step = {
   // owner can't untick it.
   doneByData: boolean;
   optional?: boolean;
-  actionLabel: string;
-  onAction: () => void;
+  // A step without an action shows its description only.
+  action?: { label: string; onPress: () => void };
 };
 
 type StepCopy = Omit<Step, 'done' | 'doneByData'>;
@@ -35,8 +36,7 @@ function buildSteps(c: ChecklistState, opts: { showBranch: boolean; showDriver: 
       key: 'branch',
       title: 'Check your branch',
       description: 'Confirm or edit the branch name, address and phone.',
-      actionLabel: 'Open branches',
-      onAction: () => router.push('/branches'),
+      action: { label: 'Open branches', onPress: () => router.push('/branches') },
     });
   }
   copy.push(
@@ -45,15 +45,13 @@ function buildSteps(c: ChecklistState, opts: { showBranch: boolean; showDriver: 
       title: 'Check your prices',
       description:
         "The items are examples. Edit prices, remove what you don't offer, and add your other services.",
-      actionLabel: 'Open prices',
-      onAction: () => router.push('/(tabs)/items'),
+      action: { label: 'Open prices', onPress: () => router.push('/(tabs)/items') },
     },
     {
       key: 'staff',
       title: 'Add your staff',
       description: 'Create a staff account with a password you choose, for the counter tablet.',
-      actionLabel: 'Open team',
-      onAction: () => router.push('/team'),
+      action: { label: 'Open team', onPress: () => router.push('/team') },
     },
   );
   if (opts.showDriver) {
@@ -62,8 +60,7 @@ function buildSteps(c: ChecklistState, opts: { showBranch: boolean; showDriver: 
       title: 'Add a driver',
       description: 'For pickups and deliveries.',
       optional: true,
-      actionLabel: 'Open team',
-      onAction: () => router.push('/team'),
+      action: { label: 'Open team', onPress: () => router.push('/team') },
     });
   }
   copy.push({
@@ -71,8 +68,10 @@ function buildSteps(c: ChecklistState, opts: { showBranch: boolean; showDriver: 
     title: 'Take your first order',
     description:
       'Install the Staff app on the counter tablet and log in with the staff account and the password you set.',
-    actionLabel: 'Get the Staff app',
-    onAction: () => Linking.openURL(STAFF_APP_URL),
+    // The Staff app is on Google Play, which iOS can't link to (lib/store-rules.ts).
+    action: SHOWS_PLAY_STORE_LINKS
+      ? { label: 'Get the Staff app', onPress: () => Linking.openURL(STAFF_APP_URL) }
+      : undefined,
   });
   return copy.map((step) => ({
     ...step,
@@ -193,13 +192,15 @@ function ChecklistRow({
         {expanded ? (
           <>
             <Text className="mt-1 text-xs text-subtle dark:text-subtle-dark">{step.description}</Text>
-            <TouchableOpacity
-              onPress={step.onAction}
-              activeOpacity={0.85}
-              className="mt-2.5 self-start rounded-lg bg-primary px-3 py-1.5"
-            >
-              <Text className="text-xs font-semibold text-white">{step.actionLabel}</Text>
-            </TouchableOpacity>
+            {step.action ? (
+              <TouchableOpacity
+                onPress={step.action.onPress}
+                activeOpacity={0.85}
+                className="mt-2.5 self-start rounded-lg bg-primary px-3 py-1.5"
+              >
+                <Text className="text-xs font-semibold text-white">{step.action.label}</Text>
+              </TouchableOpacity>
+            ) : null}
           </>
         ) : null}
       </View>

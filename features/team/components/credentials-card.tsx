@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { useToast } from '@/context/toast-context';
 import type { TeamRole } from '@/lib/api';
 import { ADMIN_APP_URL, DRIVER_APP_URL, STAFF_APP_URL } from '@/lib/plan';
+import { SHOWS_PLAY_STORE_LINKS } from '@/lib/store-rules';
 
 type Props = {
   name: string;
@@ -72,7 +73,9 @@ export function CredentialsCard({ name, username, password, role, onDone }: Prop
 
         <Text className="text-sm text-subtle dark:text-subtle-dark">{hint}</Text>
 
-        {appUrl ? (
+        {/* iOS shows neither the Google Play button nor the Play Store note (lib/store-rules.ts);
+            the shared text above still carries the link for the staff's device. */}
+        {!SHOWS_PLAY_STORE_LINKS ? null : appUrl ? (
           <TouchableOpacity
             onPress={() => Linking.openURL(appUrl)}
             activeOpacity={0.8}
