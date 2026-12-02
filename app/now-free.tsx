@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useAccount } from '@/context/account-context';
+import { SHOWS_BILLING } from '@/lib/store-rules';
 import { formatPeso, PLAN_PRICES } from '@/lib/plan';
 
 // One-time notice the first time a shop opens the app after its trial ended.
@@ -40,24 +41,39 @@ export default function NowFreeScreen() {
         <View className="mt-6 gap-4">
           <Point title="The Staff app keeps working" body="Your counter can keep taking orders as usual." />
           <Point title="This app keeps Team and Prices" body="Manage your staff login and your price list any time." />
-          <Point
-            title="Want reports and drivers back?"
-            body={`Get the full Admin app with Starter at ${formatPeso(PLAN_PRICES.starter.monthly)}/month.`}
-          />
+          {SHOWS_BILLING ? (
+            <Point
+              title="Want reports and drivers back?"
+              body={`Get the full Admin app with Starter at ${formatPeso(PLAN_PRICES.starter.monthly)}/month.`}
+            />
+          ) : null}
         </View>
       </View>
 
       <View className="gap-3 px-8 pt-8">
-        <TouchableOpacity
-          onPress={handleSeePlans}
-          activeOpacity={0.85}
-          className="w-full items-center rounded-lg bg-primary py-3.5"
-        >
-          <Text className="text-sm font-bold text-white">See plans</Text>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={handleContinue} activeOpacity={0.7} className="items-center py-2">
-          <Text className="text-sm font-semibold text-muted">Continue on Free</Text>
-        </TouchableOpacity>
+        {SHOWS_BILLING ? (
+          <>
+            <TouchableOpacity
+              onPress={handleSeePlans}
+              activeOpacity={0.85}
+              className="w-full items-center rounded-lg bg-primary py-3.5"
+            >
+              <Text className="text-sm font-bold text-white">See plans</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={handleContinue} activeOpacity={0.7} className="items-center py-2">
+              <Text className="text-sm font-semibold text-muted">Continue on Free</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          // iOS has no plans to see (lib/store-rules.ts), so Continue is the main button.
+          <TouchableOpacity
+            onPress={handleContinue}
+            activeOpacity={0.85}
+            className="w-full items-center rounded-lg bg-primary py-3.5"
+          >
+            <Text className="text-sm font-bold text-white">Continue</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </ScrollView>
   );

@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 
 import { Card } from '@/components/ui/card';
 import type { Tenant } from '@/lib/api';
+import { SHOWS_BILLING } from '@/lib/store-rules';
 import { formatApiDate, paymentStatus, planLabel, trialDaysLeft } from '@/lib/plan';
 
 type Props = {
@@ -29,14 +30,14 @@ export function CurrentPlanCard({ tenant }: Props) {
       </View>
       {tenant.on_trial && tenant.trial_ends_at ? (
         <Text className="mt-1 text-xs text-muted">
-          Everything in Pro until {formatApiDate(tenant.trial_ends_at)}, then Free unless you upgrade.
+          Everything in Pro until {formatApiDate(tenant.trial_ends_at)}, then Free{SHOWS_BILLING ? ' unless you upgrade' : ''}.
         </Text>
       ) : null}
       {payment?.kind === 'overdue' ? (
         <Text className="mt-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
           Payment overdue. {planLabel(tenant.plan)} keeps working until{' '}
           {payment.lastDay.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}, then the
-          shop moves to Free until it&apos;s paid. Send a request below to get the payment details.
+          shop moves to Free until it&apos;s paid.{SHOWS_BILLING ? ' Send a request below to get the payment details.' : ''}
         </Text>
       ) : null}
       {payment?.kind === 'lapsed' ? (

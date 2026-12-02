@@ -6,6 +6,7 @@ import { useAuth } from '@/context/auth-context';
 import { CurrentPlanCard } from '@/features/plan/components/current-plan-card';
 import { PaymentCard } from '@/features/plan/components/payment-card';
 import { UpgradeForm } from '@/features/plan/components/upgrade-form';
+import { SHOWS_BILLING } from '@/lib/store-rules';
 import type { BillingCycle, PaidPlan } from '@/lib/plan';
 
 export default function PlanScreen() {
@@ -29,9 +30,14 @@ export default function PlanScreen() {
         ) : (
           <Text className="text-sm text-muted">Unable to load your plan.</Text>
         )}
-        {/* Paying shops come here to renew, so how to pay goes first; others pick a plan first. */}
-        {isPaying ? payment : upgrade}
-        {isPaying ? upgrade : payment}
+        {/* Paying shops come here to renew, so how to pay goes first; others pick a plan first.
+            iOS shows the plan only: no prices or payment details (lib/store-rules.ts). */}
+        {SHOWS_BILLING ? (
+          <>
+            {isPaying ? payment : upgrade}
+            {isPaying ? upgrade : payment}
+          </>
+        ) : null}
       </View>
     </ScrollView>
   );
