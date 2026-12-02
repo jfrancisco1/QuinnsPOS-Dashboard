@@ -96,7 +96,9 @@ function RootLayoutNav() {
   }, [token, user, freeNoticePending, route]);
 
   return (
-    <Stack>
+    // iOS labels the back button with the previous screen's title; the tab group has none,
+    // so it showed "(tabs)". Minimal shows just the chevron (Android has no label anyway).
+    <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen name="splash-preview" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen
