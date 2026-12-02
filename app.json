@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "com.jfrancisco2.quinnsposdashboard",
+      "bundleIdentifier": "com.quinnspos.admin",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
